@@ -8,10 +8,17 @@ Group 19 — EnergyScope
 
 ## Status
 
-On `part-3-evaluation`, the evaluation module, experiment helpers and simulated
-software tests are implemented. See [Part 3 setup and handoff](docs/part3.md).
-Preprocessing, model training and the dashboard are still placeholders. There
-are no real trained models or measured forecasting results in this repository.
+On `part-3-evaluation`, real Part 1 data and Part 2 training outputs are integrated.
+Part 3 evaluation, comparison, feature ablations, importance, robustness and
+one-time final-test scoring are complete. The selected SVR uses 17 energy-history
+and calendar features. Final-test MAE is 0.153341 kWh, RMSE 0.299045 kWh and
+R² 0.447905 over 624 hours, with 18.52% MAE improvement over the locked Persistence
+baseline. High-consumption underprediction remains a limitation.
+
+See [measured Part 3 results](docs/part3-results.md) and
+[setup, commands and dashboard handoff](docs/part3.md). The full fitted pipeline
+is generated locally; reproduce it with `python -m src.part3 refit` without
+reopening final-test targets. The dashboard is still a Part 4 placeholder.
 
 The project handover says initial exploration has started in Jupyter, including
 data inspection and a correlation heatmap. Those notebooks were not available
@@ -56,8 +63,8 @@ python -m pip install -r requirements.txt
 
 Place the dataset at `data/raw/energydata_complete.csv`. Data and generated model
 files are ignored by Git. Record the source, download date and any cleaning
-choices when preparing the data. There is no training or dashboard command yet;
-add execution instructions as each part becomes usable.
+choices when preparing the data. Part 2 training is in `src/train.py`; Part 3 staged run and model-refit commands
+are documented in `docs/part3.md`. The dashboard remains pending.
 
 ## Four-member workflow
 

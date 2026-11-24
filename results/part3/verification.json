@@ -1,0 +1,28 @@
+{
+  "date": "2026-11-24",
+  "python": "3.11.17",
+  "tests_passed": 29,
+  "test_warnings": {
+    "count": 14,
+    "category": "Matplotlib/pyparsing deprecations"
+  },
+  "checks": {
+    "all_60_ablation_fold_scores_finite": true,
+    "all_robustness_scenarios_successful": true,
+    "selected_fold_MAE_repeatability_atol": 1e-10,
+    "final_pipeline_reload_and_17_feature_schema": true,
+    "development_only_refit_matches_final_pipeline_joblib_hash": true,
+    "teammate_training_code_and_source_exports_unchanged": true,
+    "git_diff_check": true
+  },
+  "final_test_evaluation_count_in_this_run": 1,
+  "configuration_lock_commit": "e1b1cbb",
+  "final_results_commit": "96cf141",
+  "source_sha256": {
+    "src/part3.py": "6b71f4ae5b9bd98c062d3e588aba0e3b7d74b59d54b0bc568f2435c13c2a9795",
+    "src/part3_handoff.py": "90a211a6dd354745ce1dab56cccd62e6d05e6ad15219d3c9a3f35bf93db98118",
+    "src/evaluate.py": "945817e196690dccc10d19b265bee8c261170ef5f4ceaa39ac780ad56bd946a8",
+    "src/evaluation_experiments.py": "73c196a6bb78865909b671f777e4e454c382ac77d643d6d4e13132d8da501689",
+    "src/evaluation_final.py": "1e0b9b301a1ed447b4afe47b13a179d5c66a5c44397a24f2b6440767de6122fa"
+  }
+}
