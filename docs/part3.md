@@ -198,3 +198,18 @@ three-fold manifest, complete training targets, all eight prediction series,
 unfitted/fitted pipelines, parameters/seeds and training times from Part 2.
 Actual optimization experiments, model selection, final-baseline comparison and
 untouched final evaluation remain pending those dependencies.
+
+## Real handoff integration — 24 November 2026
+
+Part 2 commit `ea0c217` and Part 1 commit `ea7cd0b` are now integrated on
+`part-3-evaluation`, preserving the original teammate commits and source files.
+`src/part3_handoff.py` adapts their model/column names and reconstructs exactly
+Part 2's 2497 development / 624 final-test rows and three 624-hour validation
+folds. It verifies row IDs, timestamps, actual targets and baseline lag values.
+Only timestamps and development values are loaded by development commands.
+
+Part 1's file-clock convention is explicitly inherited: fixed UTC+01:00 with
+Europe/Brussels local calendar/DST correction. The original source does not
+specify timezone or interval-boundary semantics; this is an upstream assumption,
+not newly verified fact. No random controls or diagnostic airport-weather
+features enter the 40-feature primary model.
