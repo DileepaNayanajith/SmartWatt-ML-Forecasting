@@ -1,0 +1,47 @@
+{
+  "seed": 42,
+  "missing_fraction": 0.1,
+  "delay_hours": 1,
+  "missing_groups": {
+    "energy_history": [
+      "y_lag_1h",
+      "y_lag_2h",
+      "y_lag_3h",
+      "y_lag_6h",
+      "y_lag_12h",
+      "y_lag_24h",
+      "y_lag_168h",
+      "y_roll_mean_3h",
+      "y_roll_std_3h",
+      "y_roll_mean_6h",
+      "y_roll_std_6h",
+      "y_roll_mean_24h",
+      "y_roll_std_24h",
+      "y_change_1h"
+    ]
+  },
+  "delayed_groups": {
+    "energy_history": [
+      "y_lag_1h",
+      "y_lag_2h",
+      "y_lag_3h",
+      "y_lag_6h",
+      "y_lag_12h",
+      "y_lag_24h",
+      "y_lag_168h",
+      "y_roll_mean_3h",
+      "y_roll_std_3h",
+      "y_roll_mean_6h",
+      "y_roll_std_6h",
+      "y_roll_mean_24h",
+      "y_roll_std_24h",
+      "y_change_1h"
+    ]
+  },
+  "applicability": {
+    "temperature": false,
+    "humidity": false,
+    "multiple_sensors": false,
+    "airport_weather": "not a primary feature; excluded by Part 1"
+  }
+}
