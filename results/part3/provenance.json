@@ -1,0 +1,21 @@
+{
+  "simulated": false,
+  "input_sha256": {
+    "part1_output/data/processed/hourly_features.csv": "26f95277f1ccd1bf52e2c2e6065b9e0f242e3f5ffe49b6c2c250861e7187990e",
+    "part1_output/data/processed/feature_groups.json": "9d967d11b29455184c4ef4d83d753a4404771d0cd34bd65c6bc24f6469687428",
+    "part1_output/docs/FEATURES.md": "abb11dc8de728c64110be3195fa7d45c3dd67a19954480b6e9ab64d3c7687fd3",
+    "part1_output/data/processed/data_quality_log.json": "796fec9d87f12dca20071987074674998eed8ad269f6a8f97f1c38879f45480f",
+    "results/validation_predictions.csv": "7d8647fb3812b92d42aeb04bd7216ba6eff413fa6831c7235884cac0bfb2750f",
+    "results/baseline_predictions.csv": "a177cc520f51d45829da2c96e9545d3178f06092d0902bebb57e374e708a8a5f",
+    "results/training_results.csv": "d484a660bf7117cb94d57d517c3b6ad980f2ed5a2e1f7e6707f326465d9991cd",
+    "results/grid_search_results.csv": "50105d62e4141dbe41639b63cab56e6431ff70c9d59c0fb9e386b5e8cbb7529f",
+    "src/models.py": "e88937052fb642b52a07ddedcb37a3460f98c91d71f161ec4905e339577cc32f",
+    "src/train.py": "da192ef8c5425a65effdcfac2b633cc098cc5bf4d8314e06370f114d2a0dfd6e",
+    "src/baselines.py": "e3faeb3b5393bc16c20d1553e4d134fa977b4f07b91f86d69878b42d4906b920"
+  },
+  "part1_commit": "ea7cd0b",
+  "part2_commit": "ea0c217",
+  "clock_note": "File clock treated as fixed UTC+01:00 per Part 1 FEATURES.md and data_quality_log.json; Europe/Brussels calendar includes DST. Source timezone and interval-boundary semantics remain uncertain.",
+  "evaluation_scope": "development only; final-test targets not loaded",
+  "tuning_limitation": "Part 2 tuning and comparison reuse the same development folds; not nested CV"
+}

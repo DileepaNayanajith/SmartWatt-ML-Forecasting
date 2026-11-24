@@ -1,215 +1,155 @@
-# Part 3 — evaluation handoff
+# Part 3 — Model Evaluation, Comparison and Optimization
 
-EC5203, Group 19 EnergyScope. This branch implements evaluation infrastructure.
-There are no real results, selected final models or dataset files yet. Part 1,
-Part 2 and the dashboard remain their owners' placeholders. This page records
-the Part 3 branch's interfaces and progress.
+EC5203 · Group 19 EnergyScope · SmartWatt
 
-## Setup and checks
+Part 3 uses the real Part 1 dataset and Part 2 predictions. Source teammate files
+and commits are preserved. Measured tables and plots are in `results/part3/`;
+see `docs/part3-results.md` for findings and limitations once the run is complete.
+Synthetic fixtures in `tests/` are software checks, never measured findings.
 
-From the repository root (Python 3.11 recommended):
+## Setup
+
+Use Python 3.11 from the repository root:
 
 ```bash
-python3 -m venv .venv
+python3.11 -m venv .venv
 source .venv/bin/activate
-python -m pip install -r requirements-part3.txt
+python -m pip install -r requirements-part3-tested.txt
 python -m pytest -q
 ```
 
-The checks cover macOS ARM64 Python 3.9.6 and Python 3.11.
-`requirements-part3-tested.txt` records the complete Python 3.11 environment.
-Use `python -m pip install -r requirements-part3-tested.txt` to reproduce that
-exact dependency set; `requirements-part3.txt` pins the direct dependencies.
-The tests create deterministic SIMULATED data in memory and temporary reports.
-Those are software checks, never coursework findings. No fixture is stored in
-`data/` or `results/`, and no final-model binary is committed.
+The complete environment is pinned. `requirements-part3.txt` lists only the
+primary dependencies; `results/part3/environment.txt` records the run environment.
+Some Matplotlib/pyparsing deprecation warnings are expected in this environment.
 
-## Part 1 and Part 2 inputs
+## Data and source handoff
 
-Part 1 must confirm target hour boundaries, dataset timezone, forecast issue
-time, conversion to kWh, incomplete hours, historical availability of each
-feature, and the next-hour target alignment. `rv1`/`rv2` and future-derived
-features must be excluded upstream. Evaluation cannot prove that predictions
-were generated without leakage merely by inspecting CSV files.
+- Part 1: `ea7cd0b`, `part1_output/data/processed/hourly_features.csv`, feature
+  groups, `FEATURES.md` and the data-quality audit.
+- Part 2: `ea0c217`, five model factories, selected parameters, training-time
+  records, ML/baseline predictions and grid-search results in `results/`.
+- Part 3 adapts `target_hour` → `target_timestamp`, `predicted_kwh` → `pred_kwh`,
+  spaced ML names and lowercase baseline names without modifying source exports.
+- The original split is reproduced exactly: 3121 hourly rows, first 2497 for
+  development, last 624 for final test; three expanding-window validation folds
+  of 624 rows each. Every algorithm and baseline must have identical target rows.
+- Exported row IDs, target timestamps, actual values, three baseline lag values
+  and reported validation metrics are checked against development data.
 
-Part 2 supplies:
+The upstream file clock has no timezone annotation. We explicitly inherit
+Part 1's **fixed UTC+01:00 convention**, then use Europe/Brussels local calendar
+for hourly/weekday diagnostics. The DST correction matches Part 1's calendar
+features. Source timezone and start/end meaning of ten-minute intervals remain
+upstream uncertainties, not externally verified facts. Chronological indexing
+alone cannot prove preprocessing availability or source-unit correctness.
 
-- `results/validation_predictions.csv`: long format columns
-  `fold,target_timestamp,model,actual_kwh,pred_kwh`. Exact names:
-  `Ridge`, `DecisionTree`, `RandomForest`, `GradientBoosting`, `SVR`,
-  `Persistence`, `Yesterday`, `LastWeek`. One finite prediction per model per
-  target, identical actual values for every model, exactly three folds.
-- `results/training_targets.csv`: `fold,target_timestamp,actual_kwh` for each
-  fold's complete training targets. Repeated timestamps across expanding folds
-  are expected. Used to calculate the fold-specific training 90th percentile.
-- A real split manifest, exact feature schema and unfitted reproducible
-  pipelines (all imputation/scaling inside each pipeline), parameters, random
-  seeds, training times, package versions and data provenance.
+The 40 primary features are energy history (A, 14), calendar (B, 3), completed-hour
+local temperature/humidity (C, 21) and lighting (D, 2). Random controls and
+interpolated airport weather stay diagnostic-only. See Part 1 `FEATURES.md` for
+names, units and availability at the start of target hour H.
 
-All timestamps must carry UTC offsets. Ambiguous naive timestamps are rejected;
-export offset-aware timestamps explicitly. Training targets must contain all
-hours in each declared training window and agree across expanding folds.
-Fold identifiers must use the same type in JSON and CSV. Current hourly contract
-requires complete hourly validation periods; missing-hour eligibility must be
-agreed with teammates before changing this check. Never silently intersect
-model outputs to hide missing predictions. Final test starts after every
-validation period and is never loaded by the validation command.
+## Commands in order
 
-Manifest structure (dates below are SCHEMA EXAMPLES, not actual dataset splits):
-
-```json
-{
-  "simulated": true,
-  "calendar_timezone": "Europe/Brussels",
-  "test_start": "2024-01-06T00:00:00Z",
-  "folds": [
-    {"fold": 1, "train_start": "2024-01-01T00:00:00Z", "train_end": "2024-01-02T23:00:00Z", "validation_start": "2024-01-03T00:00:00Z", "validation_end": "2024-01-03T23:00:00Z"},
-    {"fold": 2, "train_start": "2024-01-01T00:00:00Z", "train_end": "2024-01-03T23:00:00Z", "validation_start": "2024-01-04T00:00:00Z", "validation_end": "2024-01-04T23:00:00Z"},
-    {"fold": 3, "train_start": "2024-01-01T00:00:00Z", "train_end": "2024-01-04T23:00:00Z", "validation_start": "2024-01-05T00:00:00Z", "validation_end": "2024-01-05T23:00:00Z"}
-  ]
-}
-```
-
-Set `simulated: false` only for genuine project data. Confirm the timezone from
-source documentation; the example timezone must not become an unverified data
-assumption. Forecast next-hour baselines at issue time using the last completed
-hour, target-hour-minus-24-hours and target-hour-minus-168-hours respectively.
-Part 2 owns those implementations and lag warm-up eligibility.
-
-## Generate validation reports
-
-After receiving the real files, run from the repository root:
+The checked-in run is evidence: do not overwrite or delete it to rerun final test.
+For development reproduction use a fresh directory:
 
 ```bash
-python -m src.evaluate \
-  --predictions results/validation_predictions.csv \
-  --manifest results/splits.json \
-  --training-targets results/training_targets.csv \
-  --output results/part3-validation-v1
+python -m src.part3 validation --run results/part3-reproduction
+python -m src.part3 experiments --run results/part3-reproduction
 ```
 
-A new output directory is required so previous evidence is preserved. Reports:
+`validation` reads only timestamp metadata and development values. It checks and
+combines the eight Part 2 prediction series, computes metrics, and records input
+SHA256 hashes, split details, package versions and provenance.
 
-- Per-fold MAE/RMSE/R² and sample counts; equal-fold metric means and sample
-  standard deviations; pooled metrics in a separate table.
-- Best naive baseline chosen on mean validation MAE; percentage MAE improvement
-  uses this same equal-fold aggregation. Zero baseline MAE gives undefined
-  improvement, written as an empty CSV cell. R² is empty for constant targets
-  or fewer than two observations.
-- High-consumption scores and signed bias per fold using training 90th
-  percentiles (`actual >= threshold`); hours/weekdays use the manifest timezone.
-  High-consumption folds with no events have no row; do not treat them as zero
-  error. Error tables include counts to reveal sparse groups.
-- MAE/RMSE/R² comparison plots, fold-specific actual/predicted time lines,
-  scatter plot, hourly/weekday error plots, checked predictions, input SHA256
-  hashes, and `selection.json`.
+`experiments` performs 60 fresh fits: five tuned algorithms × four progressive
+feature sets × three folds. A/AB/ABC/ABCD contain 14/17/38/40 features. Part 2's
+selected hyperparameters are frozen while comparing feature sets; each pipeline
+imputer/scaler is fitted only on that fold's training data. This is feature-set
+optimization with transferred hyperparameters, not a new grid search per group.
+All optimization candidates are measured in the same local environment.
 
-Selection uses mean validation MAE, then mean RMSE, then name for deterministic
-exact ties. It records a validation candidate, not a final-model claim. Review
-fold stability, high-consumption bias, training/prediction cost and robustness
-before locking. If a near-tie changes the decision for cost reasons, record that
-rule and decision before test access. Do not choose the baseline on test scores.
+It also audits local full-feature retraining against the original predictions.
+Source package versions were not supplied, so exact reproduction is not assumed:
+inspect `experiments/part2_reproduction_check.csv` and `reproduction_note.json`.
+Original exported scores are retained separately from locally rerun results.
 
-## Importance, ablations and optimization
+Selection is deterministic: lowest equal-fold mean validation MAE, then RMSE,
+then feature count, then model name. Stability, high-consumption error, fit and
+prediction times, importance and robustness are reported for interpretation.
+Validation is reused after Part 2 hyperparameter tuning and Part 3 feature
+selection: these are development scores, not unbiased nested-CV estimates.
 
-`src/evaluation_experiments.py` accepts numeric feature frames with a sorted,
-unique, timezone-aware DatetimeIndex. The target column is `actual_kwh`.
+## Lock and final test
 
-```python
-from src.evaluation_experiments import run_ablations, importance, robustness
+The following steps were intended for the original untouched holdout. After the
+committed final report exists, read it; **do not rerun the final evaluation**.
 
-# pipelines is supplied by Part 2: unfitted sklearn pipelines, keyed by name.
-# groups contains explicitly reviewed feature lists from Part 1.
-# A: history; B: history+calendar; C: B+temperature/humidity;
-# D: C+lighting+historically available weather.
-experiments = run_ablations(data, manifest, pipelines, groups)
-experiments.to_csv("results/ablations.csv", index=False)
+```bash
+# Only for a genuinely new untouched holdout, after reviewing development results:
+python -m src.part3 lock --run results/NEW_RUN
+python -m src.part3 final --run results/NEW_RUN
 ```
 
-Every model/feature-set combination is freshly cloned and fitted per fold;
-preprocessing stays inside the fold. Named parameter variants may be passed in
-`pipelines` for validation-based optimization. Keep the search space modest,
-record parameters/seeds and compare equal-fold means. This module does not
-replace Part 2's five model implementations or prescribe unvalidated settings.
+`lock` freezes the algorithm, parameters, ordered features, baseline, training/test
+boundary, schema, selection evidence and input hashes before test-target access.
+The real run's lock is committed before the final-test evaluation commit.
 
-`importance(fitted_pipeline, X_validation, y_validation)` returns deterministic
-permutation MAE increases and repeat standard deviations. Call separately per
-fold on the corresponding fitted pipeline and validation set, then save the
-fold identifier. Correlated features complicate interpretation; importance is
-reliance, not causation. Random permutations disrupt temporal structure, so
-interpret results as diagnostics rather than causal evidence.
+`final` refits the full pipeline on all development rows, creates an exclusive
+attempt directory, then loads the 624 holdout rows through a callback once. Both
+the selected model and validation-selected baseline use the same held-out rows.
+MAE/RMSE/R², baseline improvement, error groups, figures, pipeline and metadata
+are saved. High-consumption thresholds use full-development targets only.
+A failed attempt retains its marker. This prevents accidental local reruns;
+it is not a global access-control system or proof of other teammates' behavior.
 
-`robustness(fitted_pipeline, X_train, X_validation, y_validation,
-missing_groups, delayed_groups)` compares normal inputs with missing sensor
-groups and delayed inputs. Dictionaries map scenario names to feature lists;
-include temperature, humidity and multiple-sensor scenarios explicitly. Default
-missing rate is 10%, fixed seed 42, delay one hour. Delay looks up exact earlier
-timestamps from training plus validation history, never interpolates from the
-future. Pass the feature rows available at forecast issue time. Keep historical
-context contiguous where possible. Failure to handle NaNs is a reported failed
-scenario; an imputer must already have been fitted within training. Save outputs
-per fold with corruption rate, delay, seed and parameters. Targets never change.
+## Recreate the dashboard model without opening test targets
 
-## Locked final evaluation — only when real dependencies exist
+The fitted model binary is generated locally and ignored by Git. To reproduce
+the locked model from a clone, fit on development only:
 
-`src/evaluation_final.py` exposes two explicit steps, not part of the validation
-CLI. Do not call them now: real inputs are missing.
+```bash
+python -m src.part3 refit --run results/part3 --model-output models/smartwatt_final.joblib
+```
 
-1. Review real validation evidence and call `lock_selection` with its selection
-   record, exact unfitted pipeline, ordered feature names, offset-aware
-   development end/test start, data provenance and the agreed feature/timing
-   contract. It writes an exclusive JSON lock containing pipeline configuration
-   hash, versions and decision metadata. Review and keep that record before
-   loading final-test data.
-2. Call `final_test_once(lock_path, output_dir, estimator, development,
-   load_test)` with the identical pipeline configuration, full development
-   feature/target frame, and a callable that opens the untouched test data.
-   It refits the whole pipeline on development only, invokes the loader after
-   creating an attempt marker, validates chronology/schema, scores once and
-   saves the real fitted pipeline plus metadata and final predictions.
+This never evaluates or fits on holdout rows. It requires unchanged upstream
+input hashes and identical estimator configuration, and refuses to overwrite an
+existing artifact. A matching `.metadata.json` sidecar records the schema and
+training boundary. Part 4 must pass the exact ordered features, units and timing
+convention in that metadata. Do not retrain on the final-test period.
 
-The output directory cannot already exist. Failed attempts retain the marker;
-inspect failures and document any recovery, never quietly rerun test-driven
-optimization. This is a local accidental-reuse guard, not a global access
-control system. The caller owns honest provenance, true untouched-test status,
-complete development data and alignment with Part 2's chosen model. Baseline
-comparison on final test can use only the already locked validation-selected
-baseline; no test-set reselection is permitted. The current final helper reports
-selected-model MAE/RMSE/R²; Part 2 must also supply the locked baseline predictions
-for the final report's baseline-improvement calculation.
+## Report definitions
 
-Part 4 should use the saved full pipeline and metadata only after this real
-step succeeds. Never provide a simulated model to the dashboard as a final
-SmartWatt artifact.
+- MAE and RMSE are in kWh. R² can be negative and is undefined for fewer than two
+  targets or constant targets. Undefined CSV cells stay empty, never zero-filled.
+- Equal-fold means and sample standard deviations are the primary comparison.
+  Pooled metrics are separately labelled; R² across folds is not pooled R².
+- Best baseline is selected using validation mean MAE. Improvement is
+  `100 * (baseline_MAE - model_MAE) / baseline_MAE`; undefined at zero baseline MAE.
+- High consumption: actual >= training 90th percentile in each validation fold.
+  Final diagnostics use the full-development 90th percentile. Counts and signed
+  bias reveal sparse events and underprediction.
+- Hourly/weekday errors use the target hour's upstream local-calendar convention.
+- Permutation importance: five repeats, seed 42, validation MAE increase, per fold.
+  It measures reliance, not causation; correlated inputs and temporal disruption
+  limit interpretation.
+- Robustness: fixed fitted pipelines, seed 42, 10% missing rows (rounded up),
+  one-hour exact-past feature delay; targets stay unchanged. Test energy outages
+  on the selected model and temperature/humidity/multiple-sensor/delayed-local-
+  environment scenarios on a 40-feature Random Forest reference. Sensor inputs
+  absent from the selected feature set are explicitly inapplicable. Airport
+  weather is not injected into the primary model to manufacture a delay test.
 
-## Verification record — 16 November 2026
+## Modules and checks
 
-18 tests passed on Python 3.11.17, macOS ARM64. Checks cover known metrics,
-undefined R²/zero-baseline handling, alignment and chronology rejection, training
-threshold leakage, actual-target consistency, report generation and CLI input
-hashes, cloned ablation training, repeatable permutation importance, exact
-past-only delayed inputs, simulated-final rejection and final-attempt guards.
-A comparison plot was visually checked for readable labels and explicit
-SIMULATED marking. The 14 reported warnings are Matplotlib/pyparsing dependency
-deprecations; no test failed. `git diff --check` passed.
+`src/evaluate.py` retains the generic prediction-file report interface.
+`src/evaluation_experiments.py` accepts unfitted sklearn-compatible pipelines and
+chronological feature frames. `src/evaluation_final.py` owns exclusive locks and
+the final-attempt guard. `src/part3_handoff.py` adapts/checks the real handoff;
+`src/part3.py` supplies the staged commands.
 
-Pending real inputs: processed hourly data/feature timing contract from Part 1;
-three-fold manifest, complete training targets, all eight prediction series,
-unfitted/fitted pipelines, parameters/seeds and training times from Part 2.
-Actual optimization experiments, model selection, final-baseline comparison and
-untouched final evaluation remain pending those dependencies.
-
-## Real handoff integration — 24 November 2026
-
-Part 2 commit `ea0c217` and Part 1 commit `ea7cd0b` are now integrated on
-`part-3-evaluation`, preserving the original teammate commits and source files.
-`src/part3_handoff.py` adapts their model/column names and reconstructs exactly
-Part 2's 2497 development / 624 final-test rows and three 624-hour validation
-folds. It verifies row IDs, timestamps, actual targets and baseline lag values.
-Only timestamps and development values are loaded by development commands.
-
-Part 1's file-clock convention is explicitly inherited: fixed UTC+01:00 with
-Europe/Brussels local calendar/DST correction. The original source does not
-specify timezone or interval-boundary semantics; this is an upstream assumption,
-not newly verified fact. No random controls or diagnostic airport-weather
-features enter the 40-feature primary model.
+Tests cover known metrics, incomplete/mismatched/duplicate rows, chronology,
+training-threshold leakage, source consistency, timezone assumptions, past-only
+delays, repeated-fit isolation, deterministic importance, report generation,
+locked-baseline scoring and one-attempt control flow. Real handoff tests inspect
+development data only; final-stage tests use explicitly simulated temporary data.

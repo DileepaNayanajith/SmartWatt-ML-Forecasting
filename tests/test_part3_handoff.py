@@ -32,3 +32,29 @@ def test_upstream_clock_convention_across_dst():
     index = file_clock_index(["2016-03-27 01:00", "2016-03-27 02:00", "2016-03-27 03:00"])
     assert index.to_series().diff().dropna().eq(pd.Timedelta(hours=1)).all()
     assert list(index.tz_convert("Europe/Brussels").hour) == [1, 3, 4]
+
+
+def test_corrupted_export_rejected(tmp_path):
+    import pytest
+    development, manifest = load_development()
+    for name in ("validation_predictions.csv", "baseline_predictions.csv"):
+        frame = pd.read_csv("results/" + name)
+        if name == "baseline_predictions.csv":
+            frame.loc[0, "predicted_kwh"] += .1
+        frame.to_csv(tmp_path/name, index=False)
+    with pytest.raises(AssertionError):
+        prepare_predictions(development, manifest, tmp_path)
+
+
+def test_holdout_values_are_not_loaded_by_development(monkeypatch):
+    import src.part3_handoff as handoff
+    original = pd.read_csv
+    calls = []
+    def guarded(path, *args, **kwargs):
+        calls.append(kwargs)
+        assert kwargs.get("usecols") == ["target_hour"] or kwargs.get("nrows") == 2497
+        return original(path, *args, **kwargs)
+    monkeypatch.setattr(handoff.pd, "read_csv", guarded)
+    development, _ = handoff.load_development()
+    assert len(development) == 2497
+    assert len(calls) == 2
