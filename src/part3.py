@@ -37,7 +37,7 @@ def input_hashes():
              *[Path("results") / name for name in ("validation_predictions.csv", "baseline_predictions.csv",
                                                     "training_results.csv", "grid_search_results.csv")],
              *[Path("src") / name for name in ("models.py", "train.py", "baselines.py")]]
-    return {str(path): sha256(path) for path in paths}
+    return {path.as_posix(): sha256(path) for path in paths}  # posix keys so Windows matches recorded hashes
 
 
 def assert_inputs_unchanged(root):

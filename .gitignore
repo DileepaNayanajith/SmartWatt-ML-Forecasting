@@ -22,3 +22,5 @@ venv/
 *.joblib
 *.pkl
 # Keep results deliberate: add measured reports and modest plots explicitly.
+# Local Claude Code settings
+.claude/
