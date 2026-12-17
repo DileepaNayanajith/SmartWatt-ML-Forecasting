@@ -67,6 +67,35 @@ def prepare_inputs(df, features, missing=(), delayed=False):
     return X, notes
 
 
+def validate_inputs(row, features):
+    """Check one hand-edited input row before forecasting.
+
+    Returns (clean_row, warnings, errors). Warnings: values set to missing (filled with the training
+    median by the pipeline). Errors: inputs that make a forecast meaningless; do not forecast.
+    """
+    clean = pd.to_numeric(pd.Series(row, index=features), errors="coerce").astype(float)
+    warnings, errors = [], []
+    not_number = [f for f in features if pd.isna(clean[f]) and not pd.isna(row[f])]
+    if not_number:
+        warnings.append(f"not a number, treated as missing: {', '.join(not_number)}")
+    bad = [f for f in features if f.startswith(ENERGY_PREFIX) and "change" not in f
+           and np.isfinite(clean[f]) and clean[f] < 0] + [f for f in features if np.isinf(clean[f])]
+    if bad:
+        warnings.append(f"invalid (negative or infinite), treated as missing: {', '.join(bad)}")
+        clean[bad] = np.nan
+    missing = [f for f in features if pd.isna(clean[f])]
+    if len(missing) == len(features):
+        errors.append("every input is missing: there is nothing to forecast from")
+    if {"hour_sin", "hour_cos"} <= set(features) and clean[["hour_sin", "hour_cos"]].notna().all():
+        if abs(clean["hour_sin"] ** 2 + clean["hour_cos"] ** 2 - 1) > 1e-3:
+            errors.append("hour_sin² + hour_cos² must equal 1 (they encode one hour of the day)")
+    if "is_weekend" in features and clean[["is_weekend"]].notna().all() and clean["is_weekend"] not in (0, 1):
+        errors.append("is_weekend must be 0 or 1")
+    if missing and not errors:
+        warnings.append(f"{len(missing)} missing input(s) filled with the training median: {', '.join(missing)}")
+    return clean, warnings, errors
+
+
 def predict(model, X):
     """Missing values are filled by the pipeline's own training-median imputer,
     the same way they were handled in training."""

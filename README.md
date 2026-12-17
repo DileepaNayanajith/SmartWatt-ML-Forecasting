@@ -84,17 +84,31 @@ py -3.10 -m venv --clear .venv
 ```
 
 The refit step rebuilds the locked SVR from development data only (the model file
-is not stored in Git). The dashboard then opens at http://localhost:8501 with:
+is not stored in Git). Before opening the dashboard, compute the Part 4 statistics
+(reads Part 3's saved predictions; never refits or reruns the final test):
 
-- **Single hour**: pick a target hour H; see the forecast issued at the start of H,
-  the actual energy, the error, the persistence baseline and the 17 inputs used.
-- **Replay a period**: actual vs forecast vs persistence over a date range, with
-  MAE/RMSE/R² for that range. Development hours are flagged as seen in training.
-- **Measured results**: Part 3's one-time final-test scores, read from
-  `results/part3/final/` and never recomputed, plus the high-consumption limitation.
-- **Input scenario** (sidebar): simulate missing inputs (filled with the training
-  median, as in training) or energy history arriving one hour late. Negative or
-  non-finite energy values are treated as missing.
+```bash
+.venv\Scripts\python -m src.part4_stats
+```
+
+The dashboard opens at http://localhost:8501 with six sections. A coloured badge
+says where each number comes from (development validation, one-time final test,
+live replay, or Part 4 statistics):
+
+- **Overview**: dataset, locked model and the final-test KPIs.
+- **Energy forecasting**: next-hour forecast with editable, validated inputs;
+  interactive actual vs forecast vs persistence; daily and weekday-by-hour history;
+  missing/delayed-input scenarios.
+- **Model comparison**: Part 3's 5 algorithms and 3 baselines (sortable table,
+  charts, ablation heatmap, trade-offs).
+- **Statistical analysis**: Diebold–Mariano tests, Holm-adjusted p-values and 95 %
+  block-bootstrap intervals against Persistence.
+- **Model optimization**: fold learning curve, ablation, permutation importance,
+  Part 2 grid search, residual and peak-hour errors, robustness.
+- **System information**: architecture, limitations, provenance and reproduction.
+
+Report, demo script, slide outline and viva notes: `docs/part4-report.md`;
+screenshots: `docs/part4-screenshots/`.
 
 If the model has not been rebuilt, the dashboard shows the refit command instead
 of any forecast. `tests/test_dashboard.py` checks that the replayed final-test
