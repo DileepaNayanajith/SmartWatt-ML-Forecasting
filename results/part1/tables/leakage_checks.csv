@@ -1,0 +1,12 @@
+check,passed,detail
+perturb y_kwh at hour H,True,row H unchanged=True; row H+1 changed=True
+perturb T1 at hour H,True,row H unchanged=True; row H+1 changed=True
+perturb lights_wh at hour H,True,row H unchanged=True; row H+1 changed=True
+target not among features,True,40 primary features
+no current-hour or excluded columns in primary set,True,"only *_lag_*, *_roll_*, *_change_* and calendar columns"
+airport weather and rv1/rv2 kept out of groups A-D,True,groups E and RV are diagnostic only
+no feature suspiciously close to the target,True,max |Pearson r| = 0.582 (y_lag_1h)
+split is chronological with no overlap,True,"development ends 2016-05-01 17:00:00, test starts 2016-05-01 18:00:00"
+split sizes unchanged,True,2497 / 624
+test start matches Part 3 record,True,2016-05-01 18:00:00 file clock = 2016-05-01 17:00:00 UTC
+every ML-ready row has a full week of history,True,"first target hour 2016-01-18 17:00:00, 169 rows dropped"
