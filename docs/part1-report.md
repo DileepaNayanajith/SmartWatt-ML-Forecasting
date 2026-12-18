@@ -4,15 +4,14 @@ SmartWatt · EC5203 · Group 19 EnergyScope
 
 Every number below is produced by `python -m src.part1_eda` and saved in `results/part1/`
 (`summary.json`, `tables/`, `figures/`). Quality checks use all rows. Patterns and correlations
-use the **development period only** (target hours up to 2016-05-01 17:00), so the final-test
-period informed nothing in Part 1.
+use the **development period only** (target hours up to 2016-05-01 17:00), so the final-test period was used for data integrity checks but not to select patterns, features or models.
 
 ## 1. What was done and what changed
 
 | Item | Status |
 | --- | --- |
 | `src/preprocessing.py`, `src/features.py` | Were 4-line placeholders; now contain the code that rebuilds Part 1's tables from the raw UCI file |
-| Committed outputs in `part1_output/` | **Unchanged.** Rebuilt tables are identical to them (max difference 0, `tables/reproduction_check.csv`) |
+| Committed outputs in `part1_output/` | **Unchanged.** Rebuilt tables are identical to them (max absolute difference 2.85e-14 or less, zero missing-value mismatches; `tables/reproduction_check.csv`) |
 | `src/part1_eda.py` | New: EDA, 14 figures, 12 tables, 11 leakage/split checks |
 | `tests/test_part1_features.py` | New: 7 tests (exact rebuild, leakage perturbation, split boundary, DST, hourly aggregation) |
 | Final-test split | **Unchanged**: 2,497 development rows, 624 final-test rows |
@@ -99,8 +98,7 @@ time, so they only motivate the lagged versions.
 
 **40 features vs target (figures 09, 10; `tables/feature_target_correlation.csv`):** top Pearson
 y_lag_1h 0.582, y_roll_mean_3h 0.547, y_roll_std_3h 0.480, y_lag_2h 0.477, y_roll_mean_6h 0.401;
-hour_sin −0.334. Humidity lags are weak (|r| ≤ 0.12). No feature exceeds 0.95, so nothing is a
-disguised copy of the target.
+hour_sin −0.334. Humidity lags are weak (|r| ≤ 0.12). No feature exceeds 0.95; this is a screening check, not proof of absence of leakage. The time-alignment and perturbation tests provide stronger evidence.
 
 **Redundancy:** only two feature pairs reach |r| ≥ 0.9 (RH_3/RH_4 lags 0.905; 24 h rolling mean/std
 0.904), but the temperature lags form a strongly correlated block (figure 09). Correlation is one
@@ -211,7 +209,7 @@ python -m pytest tests/test_part1_features.py
 - **Why shift before rolling?** So the window covers H−1…H−w. Rolling without the shift would include
   hour H, the value we are predicting.
 - **How do you prove there is no leakage?** We change one hour's energy or sensor value and rebuild:
-  every feature of that hour stays the same and only the next hour's features change. That check
+  every feature of that hour stays the same; future hours can change according to the lag and rolling windows. That check
   runs in the tests.
 - **Why exclude airport weather?** It was recorded hourly and filled in between: 100 % of its hours
   are perfectly straight lines, so the 10-minute values inside an hour already contain the next
@@ -228,3 +226,56 @@ python -m pytest tests/test_part1_features.py
   folds inside development, no shuffling, no overlap (figure 01).
 - **What would you improve?** More houses and seasons, confirm the timestamp convention with the
   source, and a real occupancy signal.
+
+
+## Independent handover verification (additional offline audit)
+
+The committed processed files were retrieved from GitHub and verified without
+the git-ignored raw UCI file. The original EDA results are preserved, not
+claimed as a fresh raw-data run.
+
+```bash
+python -m src.part1_verify
+python -m unittest discover -s tests -p test_part1_handover.py -v
+# Optional: save the machine-readable result
+python -m src.part1_verify --output results/part1/handover_verification.json
+```
+
+- Seven SHA256 fingerprints matched; all original Part 1 handover files are unchanged.
+- All three feature tables rebuilt from the committed hourly table, with exact index
+  and column alignment and absolute numeric tolerance 1e-9.
+- The complete 40-feature formula set was checked independently at six development
+  forecast origins (including DST and validation boundaries).
+- Six full-suffix perturbation checks passed: changing all measured values at and
+  after an origin did not change primary inputs at or before that origin.
+- Nine offline unittest tests passed. Python 3.12, pandas 2.2.3, NumPy 2.3.5,
+  scikit-learn 1.8.0. The older pytest suite was not rerun in this environment
+  because pytest was unavailable.
+- Repository integration check (2026-12-18; Python 3.9.6, pandas 2.2.3, NumPy 2.0.2,
+  scikit-learn 1.6.1): `python -m src.part1_verify` passed and reproduced
+  `handover_verification.json` byte-for-byte; `python -m pytest -q` gave 15 passed,
+  1 skipped (the raw-UCI test in `test_part1_features.py`, raw file not present).
+- Raw-to-hourly reproduction was not rerun because the raw file was absent;
+  the verifier checks the original raw hash and rebuild automatically if it is supplied.
+
+### Exploratory development-fold shift check
+
+The following are descriptive summaries of the existing chronological folds
+only (kWh per target hour), not model scores or hypothesis tests.
+
+| Fold | Train mean | Validation mean | Train p90 | Validation p90 |
+| --- | ---: | ---: | ---: | ---: |
+| 1 | 0.5812 | 0.5675 | 1.318 | 1.160 |
+| 2 | 0.5743 | 0.6034 | 1.232 | 1.220 |
+| 3 | 0.5840 | 0.5871 | 1.228 | 1.170 |
+
+Variation in the mean and upper tail is a reason to retain expanding-window
+validation rather than randomly shuffle. This does not establish statistical
+significance. The final test was excluded from these summaries. Source:
+[`handover_verification.json`](../results/part1/handover_verification.json).
+
+Forecast-time assumption: each completed hour is available when the next hour
+begins, with no sensor-publication delay. The time-zone and interval labelling
+conventions remain inferred rather than confirmed by the data provider; actual
+deployment would require checking them and sensor latency. The model evaluation
+and hyperparameter selection remain Part 2/3 responsibilities.

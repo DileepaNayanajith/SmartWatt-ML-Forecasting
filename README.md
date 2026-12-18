@@ -6,15 +6,44 @@ EC5203 — Machine Learning, University of Ruhuna
 
 Group 19 — EnergyScope
 
-## Status
+## Status — Part 1 preprocessing branch
 
-This repository is a starting structure for the group project. Preprocessing,
-training, evaluation and the dashboard are not implemented here yet. There are
-no trained models or measured results in this repository.
+Data preparation, hourly aggregation, leakage-safe feature engineering and EDA
+are implemented on this branch. The frozen handover dataset contains **3,121
+usable hourly rows and 40 primary features**. Part 2–4 work lives on separate
+branches; this branch does not train or select models.
 
-The project handover says initial exploration has started in Jupyter, including
-data inspection and a correlation heatmap. Those notebooks were not available
-when this structure was created and still need to be added by the team.
+- [Part 1 report, figure guide and viva notes](docs/part1-report.md)
+- [Feature definitions](part1_output/docs/FEATURES.md)
+- [Verified handover results](results/part1/handover_verification.json)
+- [EDA figures](results/part1/figures) and [tables](results/part1/tables)
+
+### Run Part 1
+
+From the repository root, install the requirements, then run the handover
+validator and offline tests against the committed processed tables:
+
+```bash
+python -m src.part1_verify
+python -m unittest discover -s tests -p test_part1_handover.py -v
+```
+
+For the full raw-data reproduction and EDA, download the dataset from the UCI
+link below and place the original CSV at `data/raw/energydata_complete.csv`.
+The validator optionally checks its SHA256 and rebuilds the hourly table.
+It reports explicitly when raw verification is skipped. Run:
+
+```bash
+python -m src.part1_verify
+python -m src.part1_eda
+python -m pip install pytest
+python -m pytest tests/test_part1_features.py
+```
+
+The original handover is under `part1_output/`; do not replace it casually
+because later parts depend on its fingerprints and locked chronological split
+(2,497 development / 624 final test). The verifier is read-only by default.
+EDA outputs are written to `results/part1/`.
 
 ## Project scope
 
@@ -55,8 +84,7 @@ python -m pip install -r requirements.txt
 
 Place the dataset at `data/raw/energydata_complete.csv`. Data and generated model
 files are ignored by Git. Record the source, download date and any cleaning
-choices when preparing the data. There is no training or dashboard command yet;
-add execution instructions as each part becomes usable.
+choices when preparing the data. See the respective team branches for training and dashboard commands.
 
 ## Four-member workflow
 

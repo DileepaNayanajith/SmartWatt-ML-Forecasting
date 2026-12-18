@@ -1,0 +1,63 @@
+{
+  "status": "passed",
+  "frozen_artifact_sha256": {
+    "part1_output/data/processed/hourly_clean.csv": "3f8db37c8086772a0a9671c059b21be3e21548f767937f0733819a666b46e187",
+    "part1_output/data/processed/hourly_features_all_rows.csv": "3081f8254fcdfbb85e82e08ec1f36e7cf84f4f23af3e8b810179b312b45b07fb",
+    "part1_output/data/processed/hourly_features.csv": "26f95277f1ccd1bf52e2c2e6065b9e0f242e3f5ffe49b6c2c250861e7187990e",
+    "part1_output/data/processed/diagnostic_features.csv": "7d0b635ac14350b7999c976c3fb5bfc934161d73cf8915ec1f398a23c4e4e747",
+    "part1_output/data/processed/feature_groups.json": "9d967d11b29455184c4ef4d83d753a4404771d0cd34bd65c6bc24f6469687428",
+    "part1_output/data/processed/data_quality_log.json": "796fec9d87f12dca20071987074674998eed8ad269f6a8f97f1c38879f45480f",
+    "part1_output/docs/FEATURES.md": "abb11dc8de728c64110be3195fa7d45c3dd67a19954480b6e9ab64d3c7687fd3"
+  },
+  "checks": {
+    "artifact_hashes": 7,
+    "schema_and_hourly_alignment": "passed",
+    "recreated_feature_tables": 3,
+    "independent_formula_rows": 6,
+    "prefix_invariance_origins": 6,
+    "chronological_folds": 3
+  },
+  "raw_to_hourly": "not run (git-ignored raw UCI CSV not available)",
+  "development_rows": 2497,
+  "final_test_rows": 624,
+  "final_test_start_file_clock": "2016-05-01 18:00:00",
+  "final_test_usage": "integrity checks and timestamp boundary only; no EDA or model selection",
+  "development_fold_target_summary": [
+    {
+      "fold": 1,
+      "train_rows": 625,
+      "validation_rows": 624,
+      "train_end_file_clock": "2016-02-13 17:00:00",
+      "validation_start_file_clock": "2016-02-13 18:00:00",
+      "validation_end_file_clock": "2016-03-10 17:00:00",
+      "train_target_mean_kwh": 0.581152,
+      "validation_target_mean_kwh": 0.567452,
+      "train_target_p90_kwh": 1.318,
+      "validation_target_p90_kwh": 1.16
+    },
+    {
+      "fold": 2,
+      "train_rows": 1249,
+      "validation_rows": 624,
+      "train_end_file_clock": "2016-03-10 17:00:00",
+      "validation_start_file_clock": "2016-03-10 18:00:00",
+      "validation_end_file_clock": "2016-04-05 17:00:00",
+      "train_target_mean_kwh": 0.574307,
+      "validation_target_mean_kwh": 0.603365,
+      "train_target_p90_kwh": 1.232,
+      "validation_target_p90_kwh": 1.22
+    },
+    {
+      "fold": 3,
+      "train_rows": 1873,
+      "validation_rows": 624,
+      "train_end_file_clock": "2016-04-05 17:00:00",
+      "validation_start_file_clock": "2016-04-05 18:00:00",
+      "validation_end_file_clock": "2016-05-01 17:00:00",
+      "train_target_mean_kwh": 0.583988,
+      "validation_target_mean_kwh": 0.587083,
+      "train_target_p90_kwh": 1.228,
+      "validation_target_p90_kwh": 1.17
+    }
+  ]
+}
