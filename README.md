@@ -8,9 +8,18 @@ Group 19 — EnergyScope
 
 ## Status
 
-This repository is a starting structure for the group project. Preprocessing,
-training, evaluation and the dashboard are not implemented here yet. There are
-no trained models or measured results in this repository.
+On `part-3-evaluation`, real Part 1 data and Part 2 training outputs are integrated.
+Part 3 evaluation, comparison, feature ablations, importance, robustness and
+one-time final-test scoring are complete. The selected SVR uses 17 energy-history
+and calendar features. Final-test MAE is 0.153341 kWh, RMSE 0.299045 kWh and
+R² 0.447905 over 624 hours, with 18.52% MAE improvement over the locked Persistence
+baseline. High-consumption underprediction remains a limitation.
+
+See [measured Part 3 results](docs/part3-results.md) and
+[setup, commands and dashboard handoff](docs/part3.md). The full fitted pipeline
+is generated locally; reproduce it with `python -m src.part3 refit` without
+reopening final-test targets. The Part 4 Streamlit dashboard replays the locked
+model's next-hour forecasts; see [Run the dashboard](#run-the-dashboard).
 
 The project handover says initial exploration has started in Jupyter, including
 data inspection and a correlation heatmap. Those notebooks were not available
@@ -37,7 +46,7 @@ src/               Preprocessing, features, baselines, training and evaluation
 notebooks/         Existing exploration and later experiment notebooks
 models/            Generated pipelines, stored locally
 results/           Measured tables, plots and experiment records
-dashboard/        Streamlit application placeholder
+dashboard/        Streamlit historical-replay dashboard (Part 4)
 docs/             Team tasks and integration notes
 ```
 
@@ -55,8 +64,55 @@ python -m pip install -r requirements.txt
 
 Place the dataset at `data/raw/energydata_complete.csv`. Data and generated model
 files are ignored by Git. Record the source, download date and any cleaning
-choices when preparing the data. There is no training or dashboard command yet;
-add execution instructions as each part becomes usable.
+choices when preparing the data. Part 2 training is in `src/train.py`; Part 3 staged run and model-refit commands
+are documented in `docs/part3.md`.
+
+## Run the dashboard
+
+Tested on Windows with Python 3.10 and the pinned versions in
+`requirements-dashboard.txt` (Part 3's pins plus Streamlit). From the repository root:
+
+Create the environment with Python 3.10 explicitly. If `.venv` was ever made with a
+newer Python, the pinned numpy 2.0.2 fails to import, so stop the dashboard and
+recreate it with `--clear`.
+
+```bash
+py -3.10 -m venv --clear .venv
+.venv\Scripts\python -m pip install -r requirements-dashboard.txt
+.venv\Scripts\python -m src.part3 refit --run results/part3 --model-output models/smartwatt_final.joblib
+.venv\Scripts\streamlit run dashboard/app.py
+```
+
+The refit step rebuilds the locked SVR from development data only (the model file
+is not stored in Git). Before opening the dashboard, compute the Part 4 statistics
+(reads Part 3's saved predictions; never refits or reruns the final test):
+
+```bash
+.venv\Scripts\python -m src.part4_stats
+```
+
+The dashboard opens at http://localhost:8501 with six sections. A coloured badge
+says where each number comes from (development validation, one-time final test,
+live replay, or Part 4 statistics):
+
+- **Overview**: dataset, locked model and the final-test KPIs.
+- **Energy forecasting**: next-hour forecast with editable, validated inputs;
+  interactive actual vs forecast vs persistence; daily and weekday-by-hour history;
+  missing/delayed-input scenarios.
+- **Model comparison**: Part 3's 5 algorithms and 3 baselines (sortable table,
+  charts, ablation heatmap, trade-offs).
+- **Statistical analysis**: Diebold–Mariano tests, Holm-adjusted p-values and 95 %
+  block-bootstrap intervals against Persistence.
+- **Model optimization**: fold learning curve, ablation, permutation importance,
+  Part 2 grid search, residual and peak-hour errors, robustness.
+- **System information**: architecture, limitations, provenance and reproduction.
+
+Report, demo script, slide outline and viva notes: `docs/part4-report.md`;
+screenshots: `docs/part4-screenshots/`.
+
+If the model has not been rebuilt, the dashboard shows the refit command instead
+of any forecast. `tests/test_dashboard.py` checks that the replayed final-test
+forecasts equal Part 3's recorded predictions for all 624 hours.
 
 ## Four-member workflow
 

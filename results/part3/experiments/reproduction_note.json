@@ -1,0 +1,5 @@
+{
+  "max_absolute_fold_MAE_difference": 0.013467726217463671,
+  "exact_reproduction_at_1e_8": false,
+  "note": "Source package versions were not supplied. Differences are observed, cause unverified. Original Part 2 exports are preserved; all optimization candidates use the same recorded local environment."
+}

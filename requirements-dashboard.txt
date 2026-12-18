@@ -1,0 +1,3 @@
+# Part 4 dashboard: Part 3's tested pins plus Streamlit (tested on Python 3.10, Windows).
+-r requirements-part3.txt
+streamlit==1.65.0

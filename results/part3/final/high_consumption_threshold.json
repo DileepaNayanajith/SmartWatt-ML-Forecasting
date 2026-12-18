@@ -1,0 +1,5 @@
+{
+  "quantile": 0.9,
+  "threshold_kwh": 1.22,
+  "source": "full development targets only"
+}

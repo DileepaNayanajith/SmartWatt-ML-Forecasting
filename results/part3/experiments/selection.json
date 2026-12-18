@@ -1,0 +1,43 @@
+{
+  "simulated": false,
+  "selected_model": "SVR",
+  "feature_set": "AB",
+  "features": [
+    "y_lag_1h",
+    "y_lag_2h",
+    "y_lag_3h",
+    "y_lag_6h",
+    "y_lag_12h",
+    "y_lag_24h",
+    "y_lag_168h",
+    "y_roll_mean_3h",
+    "y_roll_std_3h",
+    "y_roll_mean_6h",
+    "y_roll_std_6h",
+    "y_roll_mean_24h",
+    "y_roll_std_24h",
+    "y_change_1h",
+    "hour_sin",
+    "hour_cos",
+    "is_weekend"
+  ],
+  "parameters": {
+    "C": 1.0,
+    "cache_size": 200,
+    "coef0": 0.0,
+    "degree": 3,
+    "epsilon": 0.01,
+    "gamma": "scale",
+    "kernel": "rbf",
+    "max_iter": -1,
+    "shrinking": true,
+    "tol": 0.001,
+    "verbose": false
+  },
+  "selected_baseline": "Persistence",
+  "validation_MAE_mean": 0.19268839252120196,
+  "validation_RMSE_mean": 0.3719116651592879,
+  "criterion": "equal-fold mean MAE, then RMSE, feature count, model name",
+  "candidate_scope": "5 Part 2 tuned algorithms \u00d7 A/AB/ABC/ABCD; frozen Part 2 hyperparameters",
+  "status": "development-selected configuration; holdout not evaluated"
+}
