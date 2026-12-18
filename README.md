@@ -6,10 +6,14 @@ EC5203 — Machine Learning, University of Ruhuna
 
 Group 19 — EnergyScope
 
-## Status
+## Status — integrated project (Parts 1–4)
 
-On `part-3-evaluation`, real Part 1 data and Part 2 training outputs are integrated.
-Part 3 evaluation, comparison, feature ablations, importance, robustness and
+All four parts are merged here. **Part 1**: data preparation, hourly aggregation,
+leakage-safe feature engineering and EDA; the frozen handover dataset contains
+**3,121 usable hourly rows and 40 primary features**. **Part 2**: three baselines and
+five tuned models (`src/train.py`, `results/*.csv`).
+
+**Part 3** evaluation, comparison, feature ablations, importance, robustness and
 one-time final-test scoring are complete. The selected SVR uses 17 energy-history
 and calendar features. Final-test MAE is 0.153341 kWh, RMSE 0.299045 kWh and
 R² 0.447905 over 624 hours, with 18.52% MAE improvement over the locked Persistence
@@ -21,9 +25,41 @@ is generated locally; reproduce it with `python -m src.part3 refit` without
 reopening final-test targets. The Part 4 Streamlit dashboard replays the locked
 model's next-hour forecasts; see [Run the dashboard](#run-the-dashboard).
 
-The project handover says initial exploration has started in Jupyter, including
-data inspection and a correlation heatmap. Those notebooks were not available
-when this structure was created and still need to be added by the team.
+An exploratory Part 3 extension (development data only, final test not read)
+compares 10 algorithms with nested tuning and adds Diebold–Mariano, Holm and
+block-bootstrap tests: see [the advanced report](docs/part3-advanced-report.md).
+
+- [Part 1 report, figure guide and viva notes](docs/part1-report.md)
+- [Feature definitions](part1_output/docs/FEATURES.md)
+- [Verified handover results](results/part1/handover_verification.json)
+- [EDA figures](results/part1/figures) and [tables](results/part1/tables)
+
+### Run Part 1
+
+From the repository root, install the requirements, then run the handover
+validator and offline tests against the committed processed tables:
+
+```bash
+python -m src.part1_verify
+python -m unittest discover -s tests -p test_part1_handover.py -v
+```
+
+For the full raw-data reproduction and EDA, download the dataset from the UCI
+link below and place the original CSV at `data/raw/energydata_complete.csv`.
+The validator optionally checks its SHA256 and rebuilds the hourly table.
+It reports explicitly when raw verification is skipped. Run:
+
+```bash
+python -m src.part1_verify
+python -m src.part1_eda
+python -m pip install pytest
+python -m pytest tests/test_part1_features.py
+```
+
+The original handover is under `part1_output/`; do not replace it casually
+because later parts depend on its fingerprints and locked chronological split
+(2,497 development / 624 final test). The verifier is read-only by default.
+EDA outputs are written to `results/part1/`.
 
 ## Project scope
 

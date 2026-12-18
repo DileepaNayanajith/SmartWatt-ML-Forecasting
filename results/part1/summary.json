@@ -1,0 +1,81 @@
+{
+  "raw_audit": {
+    "rows": 19735,
+    "columns": 29,
+    "first_timestamp": "2016-01-11 17:00:00",
+    "last_timestamp": "2016-05-27 18:00:00",
+    "missing_values": 0,
+    "duplicate_timestamps": 0,
+    "duplicate_rows": 0,
+    "steps_not_10_minutes": 0,
+    "appliances_negative": 0,
+    "appliances_not_multiple_of_10": 0
+  },
+  "hourly": {
+    "hours_in_range": 3290,
+    "complete_hours": 3289,
+    "ml_ready_rows": 3121,
+    "rows_dropped": "169 (168 warm-up + 1 incomplete hour)"
+  },
+  "reproduction_all_identical": true,
+  "leakage_checks_passed": "11/11",
+  "eda_period": "2016-01-11 17:00:00 to 2016-05-01 17:00:00 (2665 development hours)",
+  "target_development": {
+    "hours": 2497.0,
+    "mean": 0.5848,
+    "std": 0.4963,
+    "min": 0.17,
+    "max": 3.65,
+    "skew": 2.4012,
+    "p1": 0.19,
+    "p10": 0.25,
+    "p25": 0.3,
+    "p50": 0.37,
+    "p75": 0.65,
+    "p90": 1.22,
+    "p95": 1.7,
+    "p99": 2.6,
+    "iqr_outliers_high": 271.0
+  },
+  "peak_hour_weekday": 18,
+  "peak_hour_weekend": 18,
+  "highest_weekday": "Mon",
+  "lowest_weekday": "Thu",
+  "autocorrelation_at_feature_lags": {
+    "1": 0.575,
+    "2": 0.462,
+    "3": 0.299,
+    "6": 0.04,
+    "12": -0.17,
+    "24": 0.298,
+    "168": 0.328
+  },
+  "top_feature_target_pearson": {
+    "y_lag_1h": 0.582,
+    "y_roll_mean_3h": 0.547,
+    "y_roll_std_3h": 0.48,
+    "y_lag_2h": 0.477,
+    "y_roll_mean_6h": 0.401
+  },
+  "rv_vs_target_pearson": {
+    "rv1": -0.0195,
+    "rv2": -0.0195
+  },
+  "highly_correlated_feature_pairs": 2,
+  "dst_profile_correlation_by_shift": {
+    "after_1h_earlier": 0.943,
+    "no_shift": 0.832,
+    "after_1h_later": 0.568
+  },
+  "straight_line_hours_share": {
+    "T_out": 1.0,
+    "Press_mm_hg": 1.0,
+    "RH_out": 1.0,
+    "Windspeed": 1.0,
+    "Visibility": 1.0,
+    "Tdewpoint": 1.0,
+    "T1": 0.138,
+    "RH_1": 0.04,
+    "T6": 0.022
+  }
+}
