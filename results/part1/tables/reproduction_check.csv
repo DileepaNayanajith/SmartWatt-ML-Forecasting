@@ -1,0 +1,5 @@
+file,rows,columns,same_columns,max_abs_diff,nan_mismatches,identical
+hourly_clean.csv,3290,29,True,1.4210854715202004e-14,0,True
+hourly_features_all_rows.csv,3290,41,True,2.842170943040401e-14,0,True
+hourly_features.csv,3121,41,True,2.842170943040401e-14,0,True
+diagnostic_features.csv,3121,8,True,1.4210854715202004e-14,0,True

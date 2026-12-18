@@ -1,0 +1,32 @@
+{
+  "simulated": false,
+  "calendar_timezone": "Europe/Brussels",
+  "test_start": "2016-05-01 17:00:00+00:00",
+  "test_end": "2016-05-27 16:00:00+00:00",
+  "development_rows": 2497,
+  "test_rows": 624,
+  "clock_assumption": "File clock treated as fixed UTC+01:00 per Part 1 FEATURES.md and data_quality_log.json; Europe/Brussels calendar includes DST. Source timezone and interval-boundary semantics remain uncertain.",
+  "folds": [
+    {
+      "fold": 1,
+      "train_start": "2016-01-18 16:00:00+00:00",
+      "train_end": "2016-02-13 16:00:00+00:00",
+      "validation_start": "2016-02-13 17:00:00+00:00",
+      "validation_end": "2016-03-10 16:00:00+00:00"
+    },
+    {
+      "fold": 2,
+      "train_start": "2016-01-18 16:00:00+00:00",
+      "train_end": "2016-03-10 16:00:00+00:00",
+      "validation_start": "2016-03-10 17:00:00+00:00",
+      "validation_end": "2016-04-05 16:00:00+00:00"
+    },
+    {
+      "fold": 3,
+      "train_start": "2016-01-18 16:00:00+00:00",
+      "train_end": "2016-04-05 16:00:00+00:00",
+      "validation_start": "2016-04-05 17:00:00+00:00",
+      "validation_end": "2016-05-01 16:00:00+00:00"
+    }
+  ]
+}

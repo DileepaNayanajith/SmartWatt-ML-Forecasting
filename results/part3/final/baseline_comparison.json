@@ -1,0 +1,18 @@
+{
+  "model": "SVR",
+  "baseline": "Persistence",
+  "model_scores": {
+    "MAE": 0.15334127503385575,
+    "RMSE": 0.2990451416012184,
+    "R2": 0.44790538989283324,
+    "n": 624
+  },
+  "baseline_scores": {
+    "MAE": 0.1882051282051282,
+    "RMSE": 0.35166590715679313,
+    "R2": 0.23651494724006028,
+    "n": 624
+  },
+  "MAE_improvement_pct": 18.524390649586174,
+  "selection": "fixed on validation; no test-set reselection"
+}

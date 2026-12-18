@@ -1,0 +1,15 @@
+{
+  "loss": "absolute error",
+  "baseline": "Persistence (validation-selected best baseline)",
+  "hac_lag_hours": 24,
+  "small_sample_correction": "Harvey-Leybourne-Newbold",
+  "multiple_testing": "Holm step-down within the development-validation family (8 tests)",
+  "bootstrap": "moving block, 24-hour blocks, 2000 resamples, seed 42",
+  "alpha": 0.05,
+  "computed_by": "Part 4 from Part 3 prediction files; no refitting",
+  "sources": [
+    "results\\part3\\validation\\validation_predictions_checked.csv",
+    "results\\part3\\experiments\\selected_validation_predictions.csv",
+    "results\\part3\\final\\final_test_predictions.csv"
+  ]
+}

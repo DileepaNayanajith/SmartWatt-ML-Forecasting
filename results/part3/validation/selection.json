@@ -1,0 +1,12 @@
+{
+  "selected_model": "RandomForest",
+  "selected_baseline": "Persistence",
+  "criterion": "equal-fold mean MAE, then mean RMSE, then name",
+  "status": "validation candidate only; not a final model",
+  "simulated": false,
+  "high_thresholds_kwh": {
+    "1": 1.3180000000000007,
+    "2": 1.2320000000000004,
+    "3": 1.2279999999999995
+  }
+}

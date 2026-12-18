@@ -1,0 +1,11 @@
+{
+  "warnings": {
+    "divide by zero encountered in matmul": 24,
+    "overflow encountered in matmul": 24,
+    "invalid value encountered in matmul": 24
+  },
+  "observation": "Ridge matrix routines emitted floating-point warnings in this environment. All 60 fold scores are finite; full-feature Ridge MAE agrees with original exports within 1e-12. Cause not verified. No warnings were suppressed.",
+  "all_ablation_scores_finite": true,
+  "all_robustness_scenarios_ok": true,
+  "selected_candidate_refit_MAE_matches_ablation_atol": 1e-10
+}
